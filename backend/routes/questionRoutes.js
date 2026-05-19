@@ -87,4 +87,116 @@ router.get("/options/:questionId", (req, res) => {
 
 });
 
+// Get all topics
+router.get("/topics", (req, res) => {
+
+    const sql = `
+        SELECT * FROM TOPIC
+    `;
+
+    db.query(sql, (err, result) => {
+
+        if (err) {
+
+            console.log(err);
+            res.status(500).send("Error fetching topics");
+
+        }
+        else {
+
+            res.json(result);
+
+        }
+
+    });
+
+});
+
+// Get topics by subject
+router.get("/topics/:subject", (req, res) => {
+
+    const subject = req.params.subject;
+
+    const sql = `
+SELECT
+MIN(topic_id) AS topic_id,
+name,
+subject
+FROM TOPIC
+WHERE subject = ?
+GROUP BY name, subject
+`;
+
+    db.query(sql, [subject], (err, result) => {
+
+        if (err) {
+
+            console.log(err);
+            res.status(500).send("Error fetching topics");
+
+        }
+        else {
+
+            res.json(result);
+
+        }
+
+    });
+
+});
+
+/* -----------------------------------
+   GET EXPLANATION
+----------------------------------- */
+
+router.get(
+
+"/explanation/:questionId",
+
+(req,res)=>{
+
+const questionId=
+req.params.questionId;
+
+const sql=`
+
+SELECT *
+
+FROM EXPLANATION
+
+WHERE
+question_id=?
+
+`;
+
+db.query(
+
+sql,
+
+[questionId],
+
+(err,result)=>{
+
+if(err){
+
+console.log(err);
+
+res.status(500).send(
+"Error fetching explanation"
+);
+
+}
+
+else{
+
+res.json(result);
+
+}
+
+}
+
+);
+
+});
+
 module.exports = router;
